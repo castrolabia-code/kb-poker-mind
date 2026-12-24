@@ -1,0 +1,4 @@
+*.npz binary
+*.traineddata binary
+*.ico binary
+*.iss text eol=crlf

@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kb-poker-mind"
+description = "Análisis de manos finalizadas de Texas Hold'em No Limit, con capa visual"
+requires-python = ">=3.12"
+dynamic = ["version"]
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
+authors = [{ name = "Castro Labs" }]
+dependencies = [
+  "numpy>=2.3",
+  "opencv-python-headless>=5.0",
+  "PySide6-Essentials>=6.8",
+  "tesserocr>=2.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "psutil", "treys", "pokerkit", "pillow", "pyinstaller"]
+
+[project.gui-scripts]
+kb-poker-mind = "kbpoker.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "kbpoker.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kbpoker = ["data/*", "data/tessdata/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["B008", "E741"]
