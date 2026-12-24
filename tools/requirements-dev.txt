@@ -1,0 +1,8 @@
+-r requirements-build.txt
+pytest==9.2.0
+pytest-xdist==3.9.0
+ruff==0.17.8
+psutil==7.2.2
+treys==0.1.8
+pokerkit==0.7.9
+pillow==13.0.0
