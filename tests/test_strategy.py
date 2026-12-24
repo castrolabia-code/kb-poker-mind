@@ -225,3 +225,12 @@ def test_pot_odds_when_covered(eng):
     s.player(2).bet = s.player(2).committed = 100.0
     a = analyze(s, eng, OPT)
     assert a.pot_odds == pytest.approx(40 / 140)
+
+
+def test_no_hopeless_bluff_multiway(eng):
+    """AK sin conectar contra ocho rivales: nada de faroles."""
+    s = TableState(9, [Player(i, stack=100.0) for i in range(1, 10)], 1)
+    s.board, s.collected, s.hero, s.to_act = parse_cards("2d 7h Qc"), 9.0, 1, 1
+    s.player(1).cards = tuple(parse_cards("Ah Kd"))
+    a = analyze(s, eng, OPT)
+    assert a.seats[1].win < 0.15 and a.recommendation.action is A.CHECK

@@ -28,24 +28,25 @@ def default_layout(n_seats: int) -> dict[str, Rect]:
     if not 2 <= n_seats <= 9:
         raise ValueError("Se admiten hasta 9 jugadores")
     out: dict[str, Rect] = {}
-    cx, cy = 0.5, 0.455
+    cx, cy = 0.5, 0.485
     x0 = cx - (4 * BOARD_STEP + CARD_W) / 2
     for i in range(5):
         out[f"board{i}"] = (x0 + i * BOARD_STEP, cy - CARD_H / 2, CARD_W, CARD_H)
     out["pot"] = (cx - 0.09, cy - CARD_H / 2 - 0.055, 0.18, 0.040)
     for s in range(n_seats):
         a = math.pi / 2 + s * 2 * math.pi / n_seats
-        px, py = cx + 0.415 * math.cos(a), cy + 0.375 * math.sin(a)
+        px, py = cx + 0.415 * math.cos(a), cy + 0.365 * math.sin(a)
         top = py - CARD_H / 2 - 0.015
         out[f"seat{s}.card0"] = (px - CARD_W - 0.002, top, CARD_W, CARD_H)
         out[f"seat{s}.card1"] = (px + 0.002, top, CARD_W, CARD_H)
         out[f"seat{s}.stack"] = (px - 0.055, top + CARD_H + 0.006, 0.11, 0.038)
-        bx, by = cx + 0.415 * 0.60 * math.cos(a), cy + 0.375 * 0.52 * math.sin(a)
-        if abs(math.cos(a)) < 0.5:  # arriba y abajo: apartar la apuesta del bote
-            bx += 0.02
+        reach = 0.61 + 0.18 * abs(math.sin(a))
+        bx, by = cx + 0.415 * reach * math.cos(a), cy + 0.365 * 0.52 * math.sin(a)
+        if s == 0:  # junto a las cartas propias: el centro queda para la recomendación
+            bx, by = cx + 0.125, top + 0.012
         out[f"seat{s}.bet"] = (bx - 0.05, by - 0.018, 0.10, 0.036)
         dx, dy = -math.sin(a) * 0.105, math.cos(a) * 0.10
-        kx, ky = cx + 0.415 * 0.76 * math.cos(a) + dx, cy + 0.375 * 0.74 * math.sin(a) + dy
+        kx, ky = cx + 0.415 * 0.76 * math.cos(a) + dx, cy + 0.365 * 0.74 * math.sin(a) + dy
         out[f"seat{s}.button"] = (kx - 0.022, ky - 0.032, 0.044, 0.064)
     return out
 

@@ -35,6 +35,8 @@ from kbpoker.stats.equity import (
 from . import preflop as pf
 from .villains import VillainRange, estimate, known, strength_percentile
 
+MULTIWAY_DEFENSE = 0.30  # HEURÍSTICA: defensa mínima de cada rival en botes multijugador
+
 
 class Basis(StrEnum):
     VERIFIED = "Solución verificada"
@@ -321,6 +323,10 @@ class _Decision:
         live = [v for v in self.villains if not v.all_in]
         alpha = add / (add + self.pot)
         defend = 1 - alpha ** (1 / max(1, len(live)))
+        if len(live) > 1:
+            # Con varios rivales cada uno defiende al menos sus manos buenas: suponer que
+            # se reparten la defensa mínima haría rentable cualquier farol.
+            defend = max(defend, MULTIWAY_DEFENSE)
         eq_c, fold_all = self._equity_when_called(defend)
         # Fichas del rival que paga, limitadas por su stack.
         due = float(

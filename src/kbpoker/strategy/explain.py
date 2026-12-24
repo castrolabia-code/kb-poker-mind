@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from kbpoker.core.state import ACTION_ES, Action
 from kbpoker.stats.metrics import format_amount
 
@@ -90,4 +92,4 @@ def advanced(an: Analysis, hero: int, unit: str = "bb") -> list[str]:
         out.append(f"EV en BB: {evs}")
     out += r.assumptions
     out.append(LIMITS[r.basis])
-    return out
+    return [re.sub(r"(?<=\d)%", " %", t) for t in out]

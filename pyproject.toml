@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "psutil", "treys", "pokerkit", "pillow", "pyinstaller"]
+dev = ["pytest", "pytest-xdist", "ruff", "psutil", "treys", "pokerkit", "pillow", "pyinstaller"]
 
 [project.gui-scripts]
 kb-poker-mind = "kbpoker.app:main"
