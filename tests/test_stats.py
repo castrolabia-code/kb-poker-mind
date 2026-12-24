@@ -1,4 +1,3 @@
-import threading
 import time
 import tracemalloc
 
@@ -159,12 +158,25 @@ def test_duplicate_cards_rejected(eng):
 
 
 def test_cancellation(eng):
-    tok = CancelToken()
-    threading.Timer(0.15, tok.cancel).start()
-    t0 = time.perf_counter()
+    """Cancelado a mitad del cálculo: se interrumpe enseguida y no deja nada en caché."""
+
+    class Tok(CancelToken):
+        checks = 0
+        at = 0.0
+
+        def check(self):
+            self.checks += 1
+            if self.checks == 4:
+                self.at = time.perf_counter()
+                self.cancel()
+            super().check()
+
+    tok = Tok()
+    req = EquityRequest([H("7h 2d")] + [ANY] * 8)
     with pytest.raises(Cancelled):
-        eng.compute(EquityRequest([H("7h 2d")] + [ANY] * 8), Precision.PRECISE, tok)
-    assert time.perf_counter() - t0 < 1.0
+        eng.compute(req, Precision.PRECISE, tok)
+    assert tok.at and time.perf_counter() - tok.at < 0.5
+    assert not eng.compute(req, Precision.PRECISE).cached
 
 
 def test_cache(eng):

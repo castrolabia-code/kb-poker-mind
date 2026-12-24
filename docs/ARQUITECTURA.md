@@ -68,6 +68,12 @@ combinatorias exactas de las 2 598 960 manos de 5 cartas y contra Treys.
 * Lotes de 16 384 muestras: memoria acotada y cancelación en milisegundos.
 * Máximo `min(4, núcleos − 1)` hilos, creados por cálculo; en reposo no queda ninguno.
 
+## Lectura de cartas
+
+Rango y palo se comparan con plantillas de 32×32 y el color limita los palos posibles. ♠ y ♣ se
+separan por forma (anchura de la punta, huecos entre lóbulos y cuello). Con evidencia débil o
+contradictoria la carta queda como ilegible.
+
 ## Estrategia: qué es verificado y qué no
 
 | Etiqueta | Cuándo | Garantía |
