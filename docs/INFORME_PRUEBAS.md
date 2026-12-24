@@ -55,7 +55,7 @@ normal, reinstalación y desinstalación sin restos de carpeta, menú, escritori
 | Primer análisis, contado desde el arranque | 0,7 s | 0,8–1,4 s |
 | Ídem, **primera ejecución tras instalar** | 6,0 s | 5,7 s |
 
-La demora de la primera ejecución ocurre una sola vez por instalación. La causa no se ha analizado.
+La demora solo se observó en la primera ejecución. La causa no se ha analizado.
 
 ### Tiempo de cálculo (Windows Server 2025, 4 CPU)
 
@@ -74,8 +74,8 @@ La demora de la primera ejecución ocurre una sola vez por instalación. La caus
 
 6552 cartas (desarrollo) con ocho tipografías de rango y siete de palo, tres estilos, ruido y
 desenfoque: **0 erróneas**, 75 declaradas ilegibles (98,9 % leídas; 98,2 % con cartas de 40 px de
-alto). Ninguna de esas tipografías interviene en las plantillas, pero las de palo sí ayudaron a
-ajustar el separador de ♠ y ♣ y no son del todo independientes. La validación independiente son Arial, Segoe UI,
+alto). Sus archivos no intervienen en las plantillas, pero Liberation Sans es casi igual a
+Arimo, que sí está, y las de palo ayudaron a ajustar el separador de ♠ y ♣ y no son del todo independientes. La validación independiente son Arial, Segoe UI,
 Verdana, Tahoma y Segoe UI Symbol en Windows: 0 erróneas y como mucho un 5 % de ilegibles.
 
 ## Fallos encontrados y corregidos
