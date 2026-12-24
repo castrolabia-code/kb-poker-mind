@@ -122,6 +122,8 @@ class TableState:
     label: str = ""
     finished: bool = False
     currency: str = ""
+    # Rangos rivales fijados por el usuario: asiento -> texto ('22+, ATs+').
+    range_overrides: dict[int, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not 2 <= self.n_seats <= 9:
@@ -261,7 +263,10 @@ class TableState:
         prev = 0.0
         for level in live:
             amount = sum(max(0.0, min(p.committed, level) - prev) for p in self.players)
-            eligible = tuple(p.seat for p in self.active if p.committed >= level - EPS)
+            # Quien no está all-in y aún no ha igualado conserva su opción al bote.
+            eligible = tuple(
+                p.seat for p in self.active if p.committed >= level - EPS or not p.all_in
+            )
             if pots and pots[-1].eligible == eligible:
                 pots[-1].amount += amount
             else:
