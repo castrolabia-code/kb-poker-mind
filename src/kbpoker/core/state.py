@@ -124,6 +124,8 @@ class TableState:
     currency: str = ""
     # Rangos rivales fijados por el usuario: asiento -> texto ('22+, ATs+').
     range_overrides: dict[int, str] = field(default_factory=dict)
+    bb_known: bool = True
+    positions_known: bool = True
 
     def __post_init__(self) -> None:
         if not 2 <= self.n_seats <= 9:

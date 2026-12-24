@@ -216,6 +216,10 @@ def _missing_amounts(state: TableState) -> str:
         return f"fichas desconocidas en los asientos {', '.join(unknown)}."
     if state.pot <= EPS:
         return "el bote está vacío."
+    if not state.bb_known:
+        return "la ciega grande es desconocida."
+    if not state.positions_known:
+        return "no se ha confirmado quién es el dealer."
     return ""
 
 
