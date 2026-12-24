@@ -28,6 +28,10 @@ RANK_FONTS = [
     "ofl/opensans/OpenSans[wdth,wght].ttf", "ofl/robotocondensed/RobotoCondensed[wght].ttf",
     "ofl/playfairdisplay/PlayfairDisplay[wght].ttf", "ofl/sourcesans3/SourceSans3[wght].ttf",
     "ofl/arimo/Arimo[wght].ttf", "ofl/tinos/Tinos-Bold.ttf",
+    # «J» con remate superior, como en Tahoma o Verdana
+    "ofl/cousine/Cousine-Bold.ttf", "ofl/robotomono/RobotoMono[wght].ttf",
+    "ofl/ptmono/PTM55FT.ttf", "ofl/ubuntusansmono/UbuntuSansMono[wght].ttf",
+    "ofl/jetbrainsmono/JetBrainsMono[wght].ttf", "ofl/firacode/FiraCode[wght].ttf",
 ]  # fmt: skip
 SUIT_FONTS = [
     "ofl/notosanssymbols2/NotoSansSymbols2-Regular.ttf",
@@ -45,6 +49,7 @@ SUIT_FONTS = [
     "ofl/potta-one/PottaOne-Regular.ttf",
     "ofl/reggaeone/ReggaeOne-Regular.ttf",
     "ofl/shipporimincho/ShipporiMincho-Regular.ttf",
+    "ofl/arimo/Arimo[wght].ttf",
 ]
 RANK_TEXT = {**{r: r for r in "23456789TJQKA"}, "10": "T"}
 

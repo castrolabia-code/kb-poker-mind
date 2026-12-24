@@ -285,6 +285,8 @@ def test_dpi_scaling(tmp_path, scale):
         "QT_SCALE_FACTOR": scale, "KBPOKER_CONFIG_DIR": str(tmp_path),
         "PYTHONPATH": str(Path(__file__).parent.parent / "src"),
     }  # fmt: skip
+    if sys.platform == "win32":  # «offscreen» no carga las tipografías de Windows
+        env["QT_QPA_PLATFORM"] = "windows"
     out = tmp_path / "r.json"
     subprocess.run([sys.executable, "-m", "kbpoker", "--self-test", str(out)], env=env, timeout=90)
     r = json.loads(out.read_text("utf-8"))

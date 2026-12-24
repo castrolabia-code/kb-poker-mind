@@ -39,14 +39,27 @@ def _features(imgs: np.ndarray) -> np.ndarray:
     return f / np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-6)
 
 
-def tip_width(glyph: np.ndarray) -> float:
-    """Anchura relativa de la parte superior: ~0.25 en ♠ (punta), ~0.40 en ♣ (lóbulo)."""
-    widths = (glyph > 110).sum(axis=1)
+def club_score(glyph: np.ndarray) -> float:
+    """Forma de ♣ (positivo, ~+1) frente a ♠ (negativo, ~-1).
+
+    Combina la anchura de la punta, los huecos entre lóbulos y el cuello. Los pesos salen
+    de un discriminante lineal sobre ~25 familias, validado dejando fuera cada una.
+    """
+    m = (glyph > 110).astype(np.uint8)
+    widths = m.sum(axis=1)
     rows = np.nonzero(widths)[0]
     if len(rows) < 8:
-        return 0.36
-    n = max(2, round(len(rows) * 0.13))
-    return float(widths[rows[0] + 1 : rows[0] + 1 + n].mean() / widths.max())
+        return 0.0
+    top, n, wide = rows[0], len(rows), widths.max()
+    tip = widths[top + 1 : top + 1 + max(2, round(n * 0.13))].mean() / wide
+    span = widths[top : rows[-1] + 1]
+    neck = span[round(n * 0.25) : round(n * 0.33) + 1].mean() / wide
+    upper = m[top : top + round(n * 0.62)]
+    ys, xs = np.nonzero(upper)
+    hull = cv2.convexHull(np.stack([xs, ys], axis=1).astype(np.int32))
+    full = cv2.fillConvexPoly(np.zeros_like(upper), hull, 1)
+    solid = upper.sum() / full.sum()
+    return float(7.51 * tip - 0.78 * solid - 3.40 * neck + 0.253)
 
 
 @dataclass
@@ -110,11 +123,15 @@ class GlyphClassifier:
         s2 = ordered[1][1] if len(ordered) > 1 else 0.0
         conf = float(np.clip((s1 - 0.62) / 0.23, 0, 1) * np.clip((s1 - s2) / 0.07, 0, 1))
         if kind == "suit" and {best, ordered[1][0] if len(ordered) > 1 else ""} == {"s", "c"}:
-            # ♠ y ♣ se parecen en conjunto; la forma de la punta los separa.
-            tip = tip_width(image)
-            agrees = (tip < 0.36) == (best == "s")
-            geo = float(np.clip((s1 - 0.62) / 0.15, 0, 1) * np.clip(abs(tip - 0.36) / 0.03, 0, 1))
-            conf = max(conf, geo) if agrees else 0.3 * conf
+            # ♠ y ♣ se parecen en conjunto: decide la forma, salvo que las plantillas la
+            # contradigan con claridad.
+            z = club_score(image)
+            shape = "c" if z > 0 else "s"
+            against = max(0.0, s1 - sc[shape])
+            geo = np.clip((s1 - 0.62) / 0.15, 0, 1) * np.clip(abs(z) / 0.5, 0, 1)
+            geo = float(geo * np.clip(1 - against / 0.06, 0, 1))
+            conf = max(conf, geo) if shape == best else geo
+            best, s1 = shape, sc[shape]
         if full_best != best and sc[full_best] - s1 > 0.08:  # la forma contradice al color
             conf *= 0.3
         return best, conf
