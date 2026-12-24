@@ -97,11 +97,13 @@ def test_push_fold_not_used_with_dead_money(eng):
     assert analyze(s, eng, OPT).recommendation.basis is not Basis.VERIFIED
 
 
-def river(eng, hero_cards, bet, rng="random", board="As 7c 2d Td 3h", pot=100.0, stack=300.0):
+def river(eng, hero_cards, bet, rng="random", board="As 7c 2d Td 3h", pot=100.0, stack=300.0,
+          rival=None):  # fmt: skip
     s = TableState(6, [Player(i, stack=stack, folded=i > 2) for i in range(1, 7)], 1)
     s.board, s.collected, s.hero, s.to_act = parse_cards(board), pot, 1, 1
     s.player(1).cards = tuple(parse_cards(hero_cards))
     s.player(2).bet = s.player(2).committed = bet
+    s.player(2).stack = stack if rival is None else rival
     s.min_raise = max(1.0, bet)
     s.range_overrides[2] = rng
     return analyze(s, eng, OPT)
@@ -234,3 +236,31 @@ def test_no_hopeless_bluff_multiway(eng):
     s.player(1).cards = tuple(parse_cards("Ah Kd"))
     a = analyze(s, eng, OPT)
     assert a.seats[1].win < 0.15 and a.recommendation.action is A.CHECK
+
+
+def test_fold_frequency_uses_what_the_rival_can_lose(eng):
+    """Tener 300 BB no hace que un rival con 3 BB se retire casi siempre."""
+    a = river(eng, "8h 6h", 0.0, rival=3.0)
+    assert a.recommendation.action is A.CHECK
+    bets = [o.ev for o in a.recommendation.options if o.action is not A.CHECK]
+    assert bets and max(bets) < 0.2 * 100  # antes ~75: «se retira casi siempre»
+
+
+def test_no_airball_raise_against_a_bet(eng):
+    r = river(eng, "8h 6d", 60.0).recommendation
+    assert r.action is A.FOLD
+
+
+def test_cheap_blind_and_heads_up_button_are_not_overfolded(eng):
+    sb = game(6, hero=2, cards="Th 8d", button=1)
+    for i in (4, 5, 6, 1):
+        sb.apply(i, A.FOLD)
+    a = analyze(sb, eng, OPT)
+    assert a.recommendation.action is A.CALL
+    assert explain.brief(a, 2).startswith("No es mano para subir")
+    trash = game(6, hero=2, cards="7h 2d", button=1)
+    for i in (4, 5, 6, 1):
+        trash.apply(i, A.FOLD)
+    assert analyze(trash, eng, OPT).recommendation.action is A.FOLD
+    hu = game(2, hero=1, cards="Qh 5h", button=1)
+    assert analyze(hu, eng, OPT).recommendation.action is A.RAISE

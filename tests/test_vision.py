@@ -28,15 +28,20 @@ def rec():
 def test_card_reading(rec, style, height):
     """Tipografías no vistas: ninguna lectura errónea y pocas ilegibles."""
     rng = np.random.default_rng(height)
-    unread = 0
+    unread = []
     for f in range(min(4, len(S.FONTS))):
         for c in range(52):
             im = S.draw_card(c, round(height * 0.7), height, style, f, f, below=bool(f % 2))
             a = S.degrade(S.on_felt(im), rng, rng.uniform(0, 0.6), 4)
             r = read_card(a, rec.clf)
             assert r.card in (c, None), f"{card_str(c)} leída como {card_str(r.card)}"
-            unread += r.card is None
-    assert unread <= 0.05 * 52 * 4
+            if r.card is None:
+                names = (S.FONTS[f], S.SUIT_FONTS[f % len(S.SUIT_FONTS)])
+                fonts = "/".join(p.replace("\\", "/").rsplit("/", 1)[1] for p in names)
+                unread.append(
+                    f"{fonts} {card_str(c)}→{r.rank}{r.suit} {r.rank_conf:.2f} {r.suit_conf:.2f}"
+                )
+    assert len(unread) <= 0.05 * 52 * 4, "\n".join(unread)
 
 
 def test_unreadable_is_not_invented(rec):

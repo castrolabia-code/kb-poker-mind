@@ -288,7 +288,7 @@ def test_dpi_scaling(tmp_path, scale):
     out = tmp_path / "r.json"
     subprocess.run([sys.executable, "-m", "kbpoker", "--self-test", str(out)], env=env, timeout=90)
     r = json.loads(out.read_text("utf-8"))
-    assert r["correcto"], r
+    assert r["correcto"], json.dumps(r, ensure_ascii=False, indent=1)
 
 
 def test_compose_not_blank(win, hand_file):

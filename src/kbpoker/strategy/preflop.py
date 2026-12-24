@@ -13,6 +13,7 @@ from kbpoker.stats.ranges import class_index, class_percentile, hand_class, pref
 # HEURÍSTICA: fracción de manos con la que se abre subiendo según cuántos rivales
 # quedan por actuar. Vale para 6–9 jugadores: lo que importa es quién queda detrás.
 OPEN_BY_BEHIND = {8: 0.11, 7: 0.125, 6: 0.15, 5: 0.175, 4: 0.21, 3: 0.27, 2: 0.42, 1: 0.42}
+HEADS_UP_OPEN = 0.75  # HEURÍSTICA: mano a mano el botón actúa último tras el flop
 
 PREMIUM = {"AA", "KK", "QQ", "JJ", "AKs", "AKo"}
 

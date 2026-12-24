@@ -36,6 +36,7 @@ from . import preflop as pf
 from .villains import VillainRange, estimate, known, strength_percentile
 
 MULTIWAY_DEFENSE = 0.30  # HEURÍSTICA: defensa mínima de cada rival en botes multijugador
+MIN_BLUFF_EQUITY = 0.20  # HEURÍSTICA: equity mínima para farolear ante una apuesta o a varios
 
 
 class Basis(StrEnum):
@@ -321,7 +322,10 @@ class _Decision:
     def ev_raise(self, to: float) -> float:
         add = to - self.hero.bet
         live = [v for v in self.villains if not v.all_in]
-        alpha = add / (add + self.pot)
+        # Lo que ningún rival puede cubrir se devuelve: no es riesgo ni intimida.
+        cover = max((v.bet + (v.stack or 0.0) for v in self.villains), default=0.0)
+        risk = min(add, max(0.0, cover - self.hero.bet))
+        alpha = risk / (risk + self.pot)
         defend = 1 - alpha ** (1 / max(1, len(live)))
         if len(live) > 1:
             # Con varios rivales cada uno defiende al menos sus manos buenas: suponer que
@@ -332,22 +336,20 @@ class _Decision:
         due = float(
             np.mean([min(max(0.0, to - v.bet), v.stack or 0.0) for v in live]) if live else 0
         )
-        # Lo que ningún rival puede cubrir se devuelve.
-        cover = max((v.bet + (v.stack or 0.0) for v in self.villains), default=0.0)
-        risk = min(add, max(0.0, cover - self.hero.bet))
         all_in = to >= self.hero.bet + self.stack - EPS
         r = 1.0 if all_in or self.river else (1.0 if self.ip else 0.92)
         won = eq_c * r * self._take(self.pot + risk + due) - risk
         return fold_all * self.pot + (1 - fold_all) * won
 
     def _may_reraise(self) -> bool:
-        """HEURÍSTICA: ante una subida preflop solo se resube con la parte alta.
+        """HEURÍSTICA: preflop solo se resube con la parte alta; después, no se farolea
+        sin equity ante una apuesta ni contra varios rivales.
 
         El modelo de retirada premiaría cualquier farol; sin un árbol completo que
         modele las resubidas rivales, esa conclusión no sería fiable.
         """
         if self.s.street is not Street.PREFLOP:
-            return True
+            return self.eq >= MIN_BLUFF_EQUITY or (self.call <= EPS and len(self.villains) == 1)
         raises = pf.context(self.s, self.hero.seat).raises
         if raises == 0:
             return True
@@ -421,13 +423,28 @@ class _Decision:
             return None
         cls = rg.class_index(rg.hand_class(self.cards))
         pct = float(rg.class_percentile()[cls])
-        limit = pf.open_fraction(ctx.behind)
+        heads_up = len(self.s.dealt_seats()) == 2
+        limit = pf.HEADS_UP_OPEN if heads_up else pf.open_fraction(ctx.behind)
         if ctx.limpers:
             limit *= 0.75
         if self.call <= EPS:
             limit = 0.12  # ciega grande con opción: subir solo por valor
         play = pct <= limit
         bb = self.s.big_blind
+        # HEURÍSTICA: con parte de la ciega ya puesta (o un stack ínfimo) completar es
+        # tan barato que muchas manos que no abren sí ven el flop.
+        cheap = self.hero.bet > EPS or self.call >= self.stack - EPS
+        if not play and self.call > EPS and cheap and self.ev_call() > 0.1 * self.pot:
+            can_call = Action.CALL in self.legal
+            return Recommendation(
+                Action.CALL if can_call else Action.ALL_IN,
+                self.call if can_call else self.hero.bet + self.stack,
+                Basis.HEURISTIC, "baja", "open_call",
+                assumptions=[
+                    f"Fuera del rango de subida (mejor {limit:.0%}), pero el precio compensa",
+                    *self.assumptions(),
+                ],
+            )  # fmt: skip
         if play:
             la = self.legal.get(Action.RAISE) or self.legal.get(Action.BET)
             to = (2.5 + ctx.limpers + (0.5 if not self.ip else 0.0)) * bb
@@ -486,6 +503,8 @@ class _Decision:
         if not reason:
             calls_all_in = self.call >= self.stack - EPS and best.action is Action.ALL_IN
             reason = "call" if calls_all_in else "value" if self.eq >= 0.5 else "semibluff"
+            if reason == "semibluff" and (self.river or self.eq < 0.2):
+                reason = "bluff"
         return Recommendation(
             best.action, best.to, Basis.APPROX, conf, reason, opts, self.assumptions()
         )

@@ -44,6 +44,8 @@ def brief(an: Analysis, hero: int) -> str:
         "check": f"Con {eq} de equity, apostar no mejora el resultado esperado.{outs}",
         "value": f"Por valor: {eq} de equity frente a los rangos supuestos.",
         "semibluff": f"Semifarol: {eq} de equity más la opción de que se retiren.{outs}",
+        "bluff": f"Farol: solo {eq} de equity; depende de que se retiren.",
+        "open_call": f"No es mano para subir, pero completar exige {need} y se estima {eq}.",
         "open_yes": f"{cat.capitalize()} dentro del rango de apertura desde {an.position}.",
         "open_no": f"{cat.capitalize()} fuera del rango de apertura desde {an.position}.",
         "open_check": f"{cat.capitalize()}: ver el flop gratis.",
